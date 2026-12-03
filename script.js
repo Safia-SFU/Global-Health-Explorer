@@ -1041,7 +1041,7 @@ function renderScene2Chart(chart, animate = true) {
         .range([0, innerHeight])
         .padding(0.25);
 
-    const duration = animate ? 1100 : 0;
+    const duration = animate ? 350 : 0;
 
     // -------------------------------------
     // X AXIS
@@ -1434,7 +1434,7 @@ function startScene2Playback() {
             stopScene2Playback();
         }
 
-    }, 2200);
+    }, 600);
 }
 
 scene2PlayButton.on('click', () => {
