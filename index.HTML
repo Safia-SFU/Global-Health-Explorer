@@ -18,50 +18,46 @@
 <body>
 
     <header class="site-header">
-        <div class="logo">The Cost of Getting Sick: Global Health Progress and the Price of Care</div>
+        <div class="logo">The Cost of Getting Sick</div>
         <div class="header-label">By Safia Ulysse</div>
     </header>
 
     <main>
 
-        <!-- Write-up for Prototype -->
-        <h3> ### 1. What I have done so far</h3>
-        <p>  So far, I have developed the structure and visual design 
-          of my webpage using HTML, CSS, and D3.js. I have organized 
-          the project around the **AND-BUT-THEREFORE** storytelling 
-          approach to explore global health progress and the financial
-          challenges that still exist. In the first scene, I created 
-          four interactive line charts showing trends in extreme poverty,
-          universal health coverage, life expectancy, and health expenditure,
-          with options to compare regions and income groups. 
-          In the second scene, I developed two animated bar charts showing 
-          catastrophic health spending and further impoverishment caused by 
-          out-of-pocket healthcare payments. I also added interactive legends,
-          coordinated highlighting, and controls that allow users to explore 
-          changes over time.</p>
+        <header class="project-header">
 
-          <h3>### 2. What will be the most challenging part of my project 
-            to design, and why?</h3>
-          <p>The most challenging part will be designing the third 
-            scene and connecting it clearly to the first two scenes. 
-            I want to explore how different ways of financing healthcare
-            may help explain why improvements in health coverage do not 
-            always lead to financial protection. I also hope to include a 
-            successful country case study where a healthcare reform or policy
-            helped improve outcomes and reduce the financial burden on 
-            households. However, the World Bank dataset does not provide 
-            enough information to fully evaluate the impact of a specific 
-            reform, so I am considering using an external source, such as a 
-            published research study, to present its findings. Another 
-            challenge will be combining these different sources into a clear 
-            and engaging visualization while making sure I do not imply a 
-            causal relationship that the data cannot support.</p>
+        <h1>The Cost of Getting Sick</h1>
+
+        <p class="project-subtitle">
+            Global Health Progress and the Challenge of Financial Protection
+        </p>
+
+        <div class="research-question">
+
+            <div class="conclusion-divider"></div>
+
+            <p class="eyebrow">THE CENTRAL QUESTION</p>
+
+            <h2>
+            The world is becoming healthier, but are people better protected 
+            from the financial consequences of getting sick?
+            </h2>
+
+            <p class="research-question-description">
+            An interactive data story exploring the paradox of global health 
+            progress alongside persistent financial hardship of healthcare 
+            across regions and income groups.
+            </p>
+
+        </div>
+
+        </header>
 
         <!-- SCENE 1: AND -->
         <section id="scene1" class="scene">
 
             <div class="scene-heading">
-                <p class="eyebrow">01 / THE PROGRESS</p>
+                <p class="eyebrow">01 / AND — THE PROGRESS</p>
 
                 <h1>A World Moving Forward</h1>
 
@@ -185,7 +181,7 @@
 
             <div class="scene-heading">
 
-                <p class="eyebrow">02 / THE HIDDEN COST OF CARE</p>
+                <p class="eyebrow">02 / BUT — THE PARADOX </p>
 
                 <h1>Better Access, But at What Cost?</h1>
 
@@ -335,6 +331,396 @@
             </div>
 
         </section>
+
+
+
+        <!-- =========================================
+            SCENE 3 — THEREFORE
+        ========================================= -->
+
+        <section id="scene3" class="scene">
+
+            <!-- Scene introduction -->
+            <div class="scene-heading">
+
+                <p class="eyebrow">03 / THEREFORE — BEYOND HEALTH INDICATORS</p>
+
+                <h1>Who Pays for Healthcare?</h1>
+
+                <p class="intro">
+                Healthcare is financed through a combination of 
+                government funding, direct household payments, and 
+                other sources. However, the balance between these 
+                sources differs considerably across regions and income 
+                groups. Out-of-pocket payments are particularly important 
+                because households pay them directly when receiving care, 
+                potentially exposing them to financial hardship. 
+                The chart below compares how healthcare spending is financed 
+                around the world.
+                </p>
+
+            </div>
+
+            <!-- Same controls layout as Scenes 1 and 2 -->
+            <div class="controls">
+
+                <div class="view-buttons">
+                    <button id="scene3-income-btn" class="active">
+                        By Income Level
+                    </button>
+
+                    <button id="scene3-region-btn">
+                        By Region
+                    </button>
+                </div>
+
+                <!-- Simple year dropdown -->
+                <div class="time-controls">
+
+                    <label for="scene3-year">Year:</label>
+
+                    <select id="scene3-year"></select>
+
+                </div>
+
+            </div>
+
+            <!-- One wide chart card -->
+            <div class="chart-card">
+
+                <div class="chart-heading">
+
+                    <p class="chart-number">
+                        07 / HEALTHCARE FINANCING
+                    </p>
+
+                    <h2>Where Does the Money Come From?</h2>
+
+                    <p>
+                        Share of current health expenditure (%).
+                        Each bar adds up to 100%.
+                    </p>
+
+                </div>
+
+                <!-- Three financing categories -->
+                <div id="scene3-legend">
+
+                    <div class="legend-item">
+                        <span class="legend-color scene3-oop-color"></span>
+                        <span>Out-of-pocket</span>
+                    </div>
+
+                    <div class="legend-item">
+                        <span class="legend-color scene3-government-color"></span>
+                        <span>Government</span>
+                    </div>
+
+                    <div class="legend-item">
+                        <span class="legend-color scene3-other-color"></span>
+                        <span>Other financing</span>
+                    </div>
+
+                </div>
+
+                <!-- D3 inserts the chart here -->
+                <div id="financing-chart" class="chart"></div>
+
+                <!-- Explanation of the calculation -->
+                <p class="control-note">
+                    <strong>Note:</strong>
+                    Out-of-pocket payments are part of private health
+                    expenditure and are shown separately to highlight
+                    households' direct payments. Other financing is
+                    calculated as 100% minus government financing
+                    minus out-of-pocket payments. It includes other
+                    private and external financing sources.
+                </p>
+
+            </div>
+
+            <!-- Transition to the country case study -->
+            <div class="story-transition">
+
+                <p class="eyebrow">FROM PATTERNS TO POLICY</p>
+
+                <h2>Can healthcare reforms reduce the financial burden?</h2>
+
+                <p>
+                    Financing patterns raise an important question:
+                    what happens when a country changes the way
+                    healthcare is funded? A country case study can
+                    help us explore the evidence behind these reforms.
+                </p>
+
+            </div>
+
+
+            <!-- THAILAND CASE STUDY -->
+            <div id="thailand-case-study">
+
+                <div class="scene-heading">
+                    <p class="eyebrow">COUNTRY CASE STUDY / THAILAND</p>
+
+                    <h2>Thailand: From Household Payments to Public Financing</h2>
+
+                    <p class="intro">
+                        In 2001, Thailand introduced its Universal Coverage
+                        Scheme (UCS), extending publicly financed healthcare
+                        coverage to people who were not covered by existing
+                        public insurance programs.
+
+                        The reform aimed to improve access to healthcare
+                        while protecting households from medical costs.
+                        But how did healthcare financing change?
+                    </p>
+                </div>
+
+                <div class="chart-card">
+
+                    <div class="chart-heading">
+                        <p class="chart-number">08 / THAILAND CASE STUDY</p>
+
+                        <h2>From Healthcare Payments to Financial Protection</h2>
+
+                        <p>
+                            Out-of-pocket share of current health expenditure
+                            and population pushed further into poverty by
+                            healthcare payments (%), 2000-2021.
+                        </p>
+                    </div>
+
+                    <div id="thailand-legend">
+                        <div class="legend-item">
+                            <span class="legend-color thailand-oop-color"></span>
+                            <span>Out-of-pocket share of health expenditure</span>
+                        </div>
+
+                        <div class="legend-item">
+                            <span class="legend-color thailand-impoverishment-color"></span>
+                            <span>Population pushed further below the $3.65/day poverty line</span>
+                        </div>
+                    </div>
+
+                    <div id="thailand-chart" class="chart"></div>
+
+                    <p class="control-note">
+                        Out-of-pocket payments are
+                        measured as a percentage of current health expenditure.
+                        Further impoverishment is measured as the percentage
+                        of the population pushed further below the $3.65/day
+                        poverty line (2017 PPP) by out-of-pocket healthcare
+                        payments. 
+
+                        The dashed vertical line marks the introduction of
+                        Thailand's Universal Coverage Scheme in 2001.
+                    </p>
+                    </div>
+
+                     <p class="thailand-insight">
+                        Following the introduction of Universal Coverage Scheme (UCS) 
+                        in 2001 and its nationwide implementation in 2002, 
+                        Thailand experienced a substantial decline in its reliance on 
+                        out-of-pocket healthcare payments, from 27.9% of current health 
+                        expenditure in 2002 to 9.04% in 2021. 
+                        Over the same period, the proportion of the population pushed 
+                        further below  the $3.65/day poverty line by healthcare expenses 
+                        declined from 8.24% to 0.17%. 
+                        Although these trends cannot be attributed to the reform alone, 
+                        they illustrate how changes in healthcare financing 
+                        can accompany improvements in financial protection. <br>
+
+                        However, our data provide limited information about the period 
+                        before the reform. <strong> Did the Universal Coverage Scheme accelerate 
+                        improvements that were already underway? </strong> To answer this question, 
+                        we turn to two econometric studies that estimate the impact of 
+                        Thailand's reform using counterfactual comparisons.
+                    </p>
+
+                
+                    <div class="chart-card thailand-research-card">
+
+                    <div class="chart-heading">
+                        <p class="chart-number">09 / EVIDENCE OF POLICY IMPACT</p>
+
+                        <h2>Did the Reform Make a Difference?</h2>
+
+                        <p>
+                            Beyond the observed trends, two econometric studies
+                            provide evidence of the impact of Thailand's Universal
+                            Coverage Scheme on financial protection and access
+                            to healthcare.
+                        </p>
+                    </div>
+
+                    <div class="thailand-evidence-grid">
+
+                        <!-- LEFT SIDE: Difference-in-Differences -->
+
+                        <div class="thailand-evidence-panel">
+
+                            <p class="eyebrow">HOUSEHOLD-LEVEL EVIDENCE</p>
+
+                            <h3>Difference-in-Differences</h3>
+
+                            <p class="research-author">
+                                Limwattananon et al. (2015)
+                            </p>
+
+                            <p class="research-description">
+                                The researchers compared groups whose insurance
+                                coverage expanded with groups whose coverage
+                                remained unchanged.
+                            </p>
+
+                            <div class="research-stats-grid">
+
+                                <div class="research-stat">
+                                    <div class="research-stat-circle">-28%</div>
+                                    <p>Average out-of-pocket medical expenditure</p>
+                                </div>
+
+                                <div class="research-stat">
+                                    <div class="research-stat-circle">-42%</div>
+                                    <p>Out-of-pocket expenditure at the conditional
+                                        95th percentile</p>
+                                </div>
+
+                                <div class="research-stat">
+                                    <div class="research-stat-circle">-60%</div>
+                                    <p>Exposure to medical expenditure risk
+                                        (simulation estimate)</p>
+                                </div>
+
+                                <div class="research-stat">
+                                    <div class="research-stat-circle">+16%</div>
+                                    <p>Probability of inpatient admission
+                                        (relative increase)</p>
+                                </div>
+
+                            </div>
+
+                            <p class="research-source">
+                                Source:
+                                <a href="https://doi.org/10.1016/j.jpubeco.2014.11.012"
+                                target="_blank" rel="noopener noreferrer">
+                                    Limwattananon et al. (2015),
+                                    Journal of Public Economics
+                                </a>.
+                            </p>
+
+                        </div>
+
+                        <!-- RIGHT SIDE: Synthetic Control -->
+
+                        <div class="thailand-evidence-panel">
+
+                            <p class="eyebrow">COUNTRY-LEVEL EVIDENCE</p>
+
+                            <h3>Synthetic Control Method</h3>
+
+                            <p class="research-author">
+                                Rieger et al. (2017)
+                            </p>
+
+                            <p class="research-description">
+                                The researchers constructed a synthetic Thailand
+                                using a weighted combination of control countries
+                                to estimate what might have happened without
+                                the reform.
+                            </p>
+
+                            <figure class="synthetic-control-figure">
+
+                                <img src="images/thailand-synthetic-control.png"
+                                    alt="Actual and synthetic Thailand out-of-pocket
+                                    health expenditure shares from 1995 to 2012">
+
+                                <figcaption>
+                                    The solid line represents Thailand's observed
+                                    trajectory, while the thick dashed line represents
+                                    its estimated counterfactual without the reform.
+                                </figcaption>
+
+                            </figure>
+
+                            <div class="synthetic-control-result">
+
+                                <span class="research-impact-number">
+                                    -13 pp
+                                </span>
+
+                                <p>
+                                    Estimated reduction in the out-of-pocket
+                                    share of total health expenditure,
+                                    relative to the counterfactual.
+                                </p>
+
+                            </div>
+
+                            <p class="research-source">
+                                Source:
+                                <a href="https://pure.eur.nl/files/47692491/REPUB_94461.pdf"
+                                target="_blank" rel="noopener noreferrer">
+                                    Rieger et al. (2017),
+                                    Social Science &amp; Medicine
+                                </a>.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <p class="research-conclusion">
+                        Together, these findings suggest that Thailand's reform
+                        helped reduce households' financial burden while improving
+                        access to healthcare. Financial protection was achieved
+                        alongside greater use of healthcare services, rather than
+                        through reduced utilization.
+                    </p>
+
+                </div>
+
+            </div> 
+
+                <div class="story-transition final-conclusion">
+                    <p class="eyebrow">THE BIGGER PICTURE</p>
+
+                    <h2>Health Progress Must Also Mean <br>
+                        Financial Protection</h2>
+
+                    <p>
+                    Over the past two decades, the world has made substantial 
+                    progress in improving health outcomes and expanding access 
+                    to healthcare. Yet, this progress has not translated equally 
+                    into financial protection for everyone.
+                    <p/>
+
+                    <p>Thailand's experience demonstrates how publicly financed 
+                    healthcare reforms can help bridge this gap. While no single 
+                    policy offers a universal solution, how healthcare is financed 
+                    matters for both access to care and household financial security.
+                    </p>
+
+                    <p>Ultimately, the success of a healthcare system should be measured 
+                    not only by how well it improves health, but also by how well it 
+                    protects people from the financial consequences of illness.
+                    </p>
+
+                    <div class="conclusion-divider"></div>
+
+
+                    <p class="final-message">
+                    Getting sick should not mean becoming poor.
+                    </p>
+                    
+                </div>
+
+            
+
+
+        </section>
+
 
 
 

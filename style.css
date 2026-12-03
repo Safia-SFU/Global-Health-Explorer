@@ -56,6 +56,79 @@ body {
     color: #C5D3D7;
 }
 
+/* PROJECT TITLE AND SUBTITLE */
+
+.project-header {
+    max-width: 1100px;
+    margin: 0 auto 60px;
+    padding: 70px 20px 20px;
+    text-align: center;
+    background: transparent;
+}
+
+.project-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--navy);
+    margin: 0 0 20px;
+}
+
+.project-header .project-subtitle {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--teal);
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+    .project-header h1 {
+        font-size: 42px;
+    }
+
+    .project-header .project-subtitle {
+        font-size: 22px;
+    }
+}
+
+/* CENTRAL RESEARCH QUESTION */
+
+.research-question {
+    max-width: 850px;
+    margin: 40px auto 50px;
+    padding: 0 20px;
+    text-align: center;
+    background: transparent;
+}
+
+
+.research-question h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--navy);
+    margin: 0 auto 20px;
+}
+
+.research-question .research-question-description {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--gray);
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+    .research-question h2 {
+        font-size: 24px;
+    }
+}
 
 /* ==============================
    SCENE 1 - INTRODUCTION
@@ -158,7 +231,9 @@ h1 {
 ================================= */
 
 #legend,
-#scene2-legend {
+#scene2-legend, 
+#scene3-legend,
+#thailand-legend  {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -399,7 +474,8 @@ footer {
     color: var(--gray);
 }
 
-#scene2-year {
+#scene2-year,
+#scene3-year {
     background-color: var(--white);
     color: var(--navy);
     border: 1px solid var(--border);
@@ -433,7 +509,7 @@ footer {
 
 /* Legend entries are buttons so they can be clicked. */
 #legend .legend-item,
-#scene2-legend .legend-item {
+#scene2-legend .legend-item  {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -455,7 +531,7 @@ footer {
 }
 
 /* Show which group is selected. */
-#scene2-legend .legend-item.selected {
+#scene2-legend .legend-item.selected{
     background-color: #F0F3F1;
     border-color: var(--border);
     color: var(--navy);
@@ -483,11 +559,13 @@ footer {
 }
 
 /* Tooltip appears above the chart when hovering. */
-#scene2 .chart {
+#scene2 .chart,
+#financing-chart {
     position: relative;
 }
 
-.scene2-tooltip {
+.scene2-tooltip,
+.scene3-tooltip {
     position: absolute;
     pointer-events: none;
     z-index: 10;
@@ -523,3 +601,375 @@ footer {
 }
 
 
+/* ==============================
+   SCENE 3 — LEGEND
+================================= */
+
+
+/* Use the same colors as the stacked bars. */
+#scene3-legend .scene3-oop-color {
+    background-color: var(--orange);
+}
+
+#scene3-legend .scene3-government-color {
+    background-color: var(--teal);
+}
+
+#scene3-legend .scene3-other-color {
+    background-color: var(--gray);
+}
+
+#scene3 .financing-value {
+    fill: #FFFFFF;
+}
+
+
+
+
+
+/* =========================================
+   THAILAND CASE STUDY
+   ========================================= */
+
+#thailand-case-study {
+    margin-top: 85px;
+}
+
+#thailand-case-study .scene-heading {
+    margin-bottom: 35px;
+}
+
+#thailand-case-study .chart-card {
+    margin-bottom: 35px;
+}
+
+#thailand-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin: 18px 0 25px;
+}
+
+#thailand-legend .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+#thailand-legend .legend-color {
+    display: inline-block;
+    width: 30px;
+    height: 0;
+    border-top: 4px solid;
+    position: relative;
+}
+
+#thailand-legend .thailand-impoverishment-color {
+    border-color: var(--teal);
+}
+
+#thailand-legend  .thailand-oop-color {
+    border-color: var(--orange);
+}
+
+#thailand-legend .legend-color::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -2px;
+    transform: translate(-50%, -50%);
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid white;
+    border-radius: 50%;
+}
+
+#thailand-legend .thailand-oop-color::after {
+    background: var(--orange);
+}
+
+#thailand-legend .thailand-impoverishment-color::after {
+    background: var(--teal);
+}
+
+#thailand-chart {
+    position: relative;
+    width: 100%;
+}
+
+#thailand-chart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.thailand-tooltip {
+    position: absolute;
+    z-index: 20;
+    pointer-events: none;
+    padding: 10px 13px;
+    border-radius: 8px;
+    background: var(--navy);
+    color: var(--white);
+    font-size: 12px;
+    line-height: 1.7;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+}
+
+.thailand-policy-line {
+    stroke: var(--navy);
+    stroke-width: 1.5;
+    stroke-dasharray: 5,5;
+    opacity: 0.7;
+}
+
+.thailand-policy-label {
+    fill: var(--navy);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.thailand-research-figure {
+    margin: 20px 0;
+    text-align: center;
+}
+
+.thailand-research-figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+}
+
+.thailand-research-figure figcaption {
+    margin-top: 15px;
+    color: var(--gray);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.thailand-insight {
+    font-size: 17px;
+    line-height: 1.8;
+    color: var(--gray);
+    margin: 30px 0 40px;
+}
+
+
+
+
+
+
+
+.thailand-evidence-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+    margin-top: 30px;
+}
+
+.thailand-evidence-panel {
+    min-width: 0;
+}
+
+.thailand-evidence-panel + .thailand-evidence-panel {
+    border-left: 1px solid var(--border);
+    padding-left: 35px;
+}
+
+.thailand-evidence-panel h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 23px;
+    color: var(--navy);
+    margin: 10px 0 5px;
+}
+
+.research-author {
+    font-size: 14px;
+    color: var(--gray);
+    margin-bottom: 15px;
+}
+
+.research-description {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--navy);
+}
+
+
+
+
+
+.research-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px 20px;
+    margin: 30px 0;
+}
+
+.research-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.research-stat-circle {
+    width: 105px;
+    height: 105px;
+    border-radius: 50%;
+    background: rgba(4, 109, 106, 0.08);
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.research-stat p {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--navy);
+    margin: 0;
+    max-width: 180px;
+}
+
+/* Research Figure to the right  */
+.synthetic-control-figure {
+    margin: 25px 0 15px;
+}
+
+.synthetic-control-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.synthetic-control-figure figcaption {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--gray);
+    margin-top: 12px;
+}
+
+
+/* Main synthetic contril finding */
+.synthetic-control-result {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.research-impact-number {
+    font-size: 38px;
+    font-weight: 700;
+    color: var(--teal);
+    white-space: nowrap;
+}
+
+.synthetic-control-result p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--navy);
+    margin: 0;
+}
+
+/* References and conclusions*/
+.research-source {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--gray);
+    margin-top: 20px;
+}
+
+.research-source a {
+    color: var(--teal);
+    text-decoration: underline;
+}
+
+.research-conclusion {
+    border-top: 1px solid var(--border);
+    padding-top: 25px;
+    margin-top: 30px;
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--navy);
+}
+
+
+
+
+@media (max-width: 768px) {
+
+    .thailand-evidence-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .thailand-evidence-panel + .thailand-evidence-panel {
+        border-left: none;
+        border-top: 1px solid var(--border);
+        padding-left: 0;
+        padding-top: 30px;
+    }
+}
+
+
+
+
+
+
+.final-conclusion {
+    text-align: center;
+    max-width: 850px;
+    margin: 80px auto 60px;
+    padding: 30px 20px;
+    background: transparent;
+}
+
+.final-conclusion h2 {
+    font-size: 36px;
+    line-height: 1.3;
+    margin-bottom: 30px;
+}
+
+.final-conclusion p:not(.eyebrow):not(.final-message) {
+    font-size: 17px;
+    line-height: 1.8;
+    color: var(--navy);
+    margin-bottom: 20px;
+    color: var(--gray)
+}
+
+.conclusion-divider {
+    width: 60px;
+    height: 3px;
+    background: var(--teal);
+    margin: 40px auto 30px;
+}
+
+.story-transition.final-conclusion p.final-message{
+    font-family: 'Playfair Display', serif;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--teal);
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+
+
+@media (max-width: 768px) {
+    .final-conclusion h2 {
+        font-size: 28px;
+    }
+
+    .final-conclusion .final-message {
+        font-size: 26px;
+    }
+}

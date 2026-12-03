@@ -929,6 +929,17 @@ function renderScene2Legend() {
 // 7. DRAW ONE HORIZONTAL BAR CHART
 // -----------------------------------------
 
+/* Scene 2 custom tooltips - one for each chart. */
+scene2Charts.forEach(chart => {
+
+    d3.select(chart.container)
+        .append('div')
+        .attr('class', 'scene2-tooltip')
+        .style('display', 'none');
+
+});
+
+
 function renderScene2Chart(chart, animate = true) {
 
     const container = d3.select(chart.container);
@@ -1243,18 +1254,28 @@ function renderScene2Chart(chart, animate = true) {
     // -------------------------------------
     // HOVER INFORMATION
     // -------------------------------------
+    // Select the custom tooltip for this chart.
+    const tooltip = container.select('.scene2-tooltip');
 
-    // Native browser tooltip with exact values.
-    allGroups
-        .selectAll('title')
-        .data(d => [d])
-        .join('title')
-        .text(d =>
-            `${d.name}\n` +
-            `2000: ${scene2ValueText(d.baseline)}\n` +
-            `${scene2Year}: ${scene2ValueText(d.current)}\n` +
-            `Change: ${scene2ChangeText(d.change)}`
+    // Position the tooltip next to the cursor.
+    function moveTooltip(event, d) {
+
+        const [mouseX, mouseY] = d3.pointer(
+            event,
+            container.node()
         );
+
+        tooltip
+            .style('display', 'block')
+            .style('left', `${mouseX + 12}px`)
+            .style('top', `${mouseY + 12}px`)
+            .text(
+                `${d.name} | ` +
+                `2000: ${scene2ValueText(d.baseline)} | ` +
+                `${scene2Year}: ${scene2ValueText(d.current)} | ` +
+                `Change: ${scene2ChangeText(d.change)}`
+            );
+    }
 
     // Hover highlights the same group in both charts.
     // Click keeps the selection active.
@@ -1264,12 +1285,20 @@ function renderScene2Chart(chart, animate = true) {
             scene2HoveredGroup = d.name;
 
             updateScene2Highlight();
+
+            moveTooltip(event, d);
+        })
+        .on('mousemove', (event, d) => {
+
+            moveTooltip(event, d);
         })
         .on('mouseleave', () => {
 
             scene2HoveredGroup = null;
 
             updateScene2Highlight();
+
+            tooltip.style('display', 'none');
         })
         .on('click', (event, d) => {
 
@@ -1489,3 +1518,827 @@ scene2IncomeButton.on('click', () => {
 renderScene2Legend();
 
 renderScene2(false);
+
+
+
+
+
+
+
+/* =========================================
+   GLOBAL HEALTH EXPLORER — SCENE 3
+   Who Pays for Healthcare?
+========================================= */
+
+
+// -----------------------------------------
+// 1.COLUMN NAMES 
+// -----------------------------------------
+
+const scene3Indicators = {
+
+    government:
+        'Domestic general government health expenditure (% of current health expenditure) [SH.XPD.GHED.CH.ZS]',
+
+    private:
+        'Domestic private health expenditure (% of current health expenditure) [SH.XPD.PVTD.CH.ZS]',
+
+    oop:
+        'Out-of-pocket expenditure (% of current health expenditure) [SH.XPD.OOPC.CH.ZS]'
+
+};
+
+
+// -----------------------------------------
+// 2. PREPARE SCENE 3 DATA
+// -----------------------------------------
+
+// Convert a CSV value to a number.
+// Empty cells should not become zero.
+function scene3ToNumber(value) {
+
+    if (value === '' ||
+        value === null ||
+        value === undefined) {
+        return NaN;
+    }
+
+    const number = Number(value);
+
+    return Number.isFinite(number) ? number : NaN;
+}
+
+
+// Add financing properties to each row.
+data.forEach(d => {
+
+    d.scene3Government = scene3ToNumber(
+        d[scene3Indicators.government]
+    );
+
+    d.scene3Private = scene3ToNumber(
+        d[scene3Indicators.private]
+    );
+
+    d.scene3OOP = scene3ToNumber(
+        d[scene3Indicators.oop]
+    );
+
+    // OOP is already part of private spending.
+    // We do NOT add private spending to the stack.
+    //
+    // Other = 100 - Government - OOP
+    //
+    // This residual includes non-OOP private
+    // spending and other financing sources.
+    d.scene3Other =
+        100 - d.scene3Government - d.scene3OOP;
+
+});
+
+
+// Keep only valid Region and Income observations.
+const scene3Data = data.filter(d =>
+
+    (d.Data_Level === 'Region' ||
+     d.Data_Level === 'Income') &&
+
+    Number.isFinite(d.scene3Government) &&
+    Number.isFinite(d.scene3OOP) &&
+    Number.isFinite(d.scene3Other) &&
+
+    d.scene3Government >= 0 &&
+    d.scene3OOP >= 0 &&
+    d.scene3Other >= 0 &&
+
+    d.scene3Government <= 100 &&
+    d.scene3OOP <= 100
+
+);
+
+
+// Actual years available in the financing data.
+const scene3Years = Array.from(
+    new Set(scene3Data.map(d => +d.Year))
+)
+    .filter(Number.isFinite)
+    .sort((a, b) => a - b);
+
+
+// -----------------------------------------
+// 3. SCENE 3 SETTINGS
+// -----------------------------------------
+
+// Start with income groups.
+let scene3View = 'Income';
+
+// Start with 2023, the latest complete year
+// confirmed in the uploaded dataset.
+let scene3Year = scene3Years.includes(2023)
+    ? 2023
+    : scene3Years[scene3Years.length - 1];
+
+
+// Keep income groups in their natural order.
+const scene3IncomeOrder = [
+    'High income',
+    'Upper middle income',
+    'Lower middle income',
+    'Low income'
+];
+
+
+// Use the existing website palette.
+const scene3Colors = {
+    oop: colors.orange,
+    government: colors.teal,
+    other: '#767879'
+};
+
+
+// Segment order is important.
+//
+// OOP is FIRST so all orange segments
+// start at zero and are easy to compare.
+const scene3Categories = [
+    {
+        key: 'oop',
+        label: 'Out-of-pocket'
+    },
+    {
+        key: 'government',
+        label: 'Government'
+    },
+    {
+        key: 'other',
+        label: 'Other financing'
+    }
+];
+
+
+// -----------------------------------------
+// 4. YEAR DROPDOWN
+// -----------------------------------------
+
+const scene3YearSelect =
+    d3.select('#scene3-year');
+
+scene3YearSelect
+    .selectAll('option')
+    .data(scene3Years)
+    .join('option')
+    .attr('value', d => d)
+    .text(d => d);
+
+scene3YearSelect.property('value', scene3Year);
+
+
+// -----------------------------------------
+// 5. TOOLTIP
+// -----------------------------------------
+
+// Create one tooltip inside the chart container.
+const scene3Tooltip = d3.select('#financing-chart')
+    .append('div')
+    .attr('class', 'scene3-tooltip')
+    .style('display', 'none');
+
+
+// Show the exact value when hovering.
+function showScene3Tooltip(event, segment) {
+    
+    const chart = d3.select('#financing-chart').node();
+
+    // Mouse position relative to the chart container.
+    const [mouseX, mouseY] = d3.pointer(event, chart);
+
+    scene3Tooltip
+        .style('display', 'block')
+        .style('left', `${mouseX + 14}px`)
+        .style('top', `${mouseY + 14}px`)
+        .text(
+            `${segment.name} | ` +
+            `${segment.label}: ` +
+            `${segment.value.toFixed(1)}%`
+        );
+}
+
+
+// Hide the tooltip when leaving a segment.
+function hideScene3Tooltip() {
+
+    scene3Tooltip.style('display', 'none');
+
+}
+
+
+// -----------------------------------------
+// 6. GET DATA FOR THE SELECTED VIEW
+// -----------------------------------------
+
+function getScene3Data() {
+
+    const rows = scene3Data.filter(d =>
+
+        d.Data_Level === scene3View &&
+        +d.Year === scene3Year
+
+    );
+
+    // Keep the original names from the CSV.
+    const result = rows.map(d => ({
+
+        name: d['Country Name'],
+
+        oop: d.scene3OOP,
+
+        government: d.scene3Government,
+
+        other: d.scene3Other
+
+    }));
+
+
+    if (scene3View === 'Income') {
+
+        // Fixed income hierarchy.
+        result.sort((a, b) =>
+
+            scene3IncomeOrder.indexOf(a.name) -
+            scene3IncomeOrder.indexOf(b.name)
+
+        );
+
+    } else {
+
+        // Regions with the highest OOP share
+        // appear first for easier comparison.
+        result.sort((a, b) => b.oop - a.oop);
+
+    }
+
+    return result;
+
+}
+
+
+// -----------------------------------------
+// 7. DRAW THE 100% STACKED BAR CHART
+// -----------------------------------------
+
+function renderScene3(animate = true) {
+
+    const chartData = getScene3Data();
+
+    const container = d3.select('#financing-chart');
+
+    // Keep the dropdown synchronized.
+    scene3YearSelect.property('value', scene3Year);
+
+    // Hide any old tooltip when changing views.
+    hideScene3Tooltip();
+
+
+    // -------------------------------------
+    // CHART DIMENSIONS
+    // -------------------------------------
+
+    const width = 1000;
+
+    const margin = {
+        top: 20,
+        right: 55,
+        bottom: 55,
+        left: 315
+    };
+
+    const rowHeight = 58;
+
+    const innerHeight =
+        chartData.length * rowHeight;
+
+    const innerWidth =
+        width - margin.left - margin.right;
+
+    const height =
+        margin.top + innerHeight + margin.bottom;
+
+
+    // Create the SVG once.
+    let svg = container.select('svg');
+
+    if (svg.empty()) {
+
+        svg = container
+            .append('svg');
+
+    }
+
+    svg.attr('viewBox', `0 0 ${width} ${height}`);
+
+
+    // Main plotting area.
+    let plot = svg.select('.scene3-plot');
+
+    if (plot.empty()) {
+
+        plot = svg
+            .append('g')
+            .attr('class', 'scene3-plot');
+
+    }
+
+    plot.attr(
+        'transform',
+        `translate(${margin.left},${margin.top})`
+    );
+
+
+    // -------------------------------------
+    // SCALES
+    // -------------------------------------
+
+    // Every stacked bar represents 100%.
+    const x = d3.scaleLinear()
+        .domain([0, 100])
+        .range([0, innerWidth]);
+
+
+    const y = d3.scaleBand()
+        .domain(chartData.map(d => d.name))
+        .range([0, innerHeight])
+        .padding(0.30);
+
+
+    const duration = animate ? 750 : 0;
+
+
+    // -------------------------------------
+    // X AXIS
+    // -------------------------------------
+
+    plot
+        .selectAll('.scene3-x-axis')
+        .data([null])
+        .join('g')
+        .attr('class', 'axis scene3-x-axis')
+        .attr(
+            'transform',
+            `translate(0,${innerHeight})`
+        )
+        .call(
+            d3.axisBottom(x)
+                .tickValues([0, 5, 10, 15, 20, 25, 30, 35, 40])
+                .tickFormat(d => `${d}%`)
+        );
+
+
+    // -------------------------------------
+    // GROUP LABELS
+    // -------------------------------------
+
+    const labels = plot
+        .selectAll('.financing-label')
+        .data(chartData, d => d.name);
+
+
+    labels.exit().remove();
+
+
+    labels.enter()
+        .append('text')
+        .attr('class', 'financing-label')
+        .merge(labels)
+        .attr('x', -14)
+        .attr('y', d =>
+            y(d.name) + y.bandwidth() / 2
+        )
+        .attr('text-anchor', 'end')
+        .attr('dominant-baseline', 'middle')
+        .text(d => {
+
+            // Shorten only the long display label.
+            // The original name remains in the data.
+            if (d.name ===
+                'Middle East, North Africa, Afghanistan & Pakistan') {
+
+                return 'MENA, Afghanistan & Pakistan';
+            }
+
+            return d.name;
+
+        });
+
+
+    // -------------------------------------
+    // PREPARE STACKED SEGMENTS
+    // -------------------------------------
+
+    const segments = [];
+
+    chartData.forEach(d => {
+
+        let start = 0;
+
+        scene3Categories.forEach(category => {
+
+            const value = d[category.key];
+
+            segments.push({
+
+                id: `${d.name}-${category.key}`,
+
+                name: d.name,
+
+                key: category.key,
+
+                label: category.label,
+
+                value: value,
+
+                start: start,
+
+                end: start + value
+
+            });
+
+            start += value;
+
+        });
+
+    });
+
+
+    // -------------------------------------
+    // DRAW STACKED RECTANGLES
+    // -------------------------------------
+
+    const bars = plot
+        .selectAll('.financing-segment')
+        .data(segments, d => d.id);
+
+
+    bars.exit().remove();
+
+
+    const enteredBars = bars.enter()
+        .append('rect')
+        .attr('class', 'financing-segment')
+        .attr('height', y.bandwidth())
+        .attr('width', 0);
+
+
+    enteredBars.merge(bars)
+        .attr('fill', d =>
+            scene3Colors[d.key]
+        )
+        .attr('y', d =>
+            y(d.name)
+        )
+        .on('mouseenter', function (event, d) {
+
+            showScene3Tooltip(event, d);
+
+        })
+        .on('mousemove', function (event, d) {
+
+            showScene3Tooltip(event, d);
+
+        })
+        .on('mouseleave', hideScene3Tooltip)
+        .interrupt()
+        .transition()
+        .duration(duration)
+        .attr('x', d =>
+            x(d.start)
+        )
+        .attr('width', d =>
+            x(d.value)
+        )
+        .attr('height', y.bandwidth());
+
+
+    // -------------------------------------
+    // LABELS INSIDE SEGMENTS
+    // -------------------------------------
+
+    // Show all  numbers 
+    const visibleSegments = segments.filter(d =>
+        d.value >= 0
+    );
+
+
+    const values = plot
+        .selectAll('.financing-value')
+        .data(visibleSegments, d => d.id);
+
+
+    values.exit().remove();
+
+
+    values.enter()
+        .append('text')
+        .attr('class', 'financing-value')
+        .merge(values)
+        .attr('text-anchor', 'middle')
+        .attr('dominant-baseline', 'middle')
+        .attr('y', d =>
+            y(d.name) + y.bandwidth() / 2
+        )
+        .text(d =>
+            `${d.value.toFixed(1)}%`
+        )
+        .interrupt()
+        .transition()
+        .duration(duration)
+        .attr('x', d =>
+            x(d.start + d.value / 2)
+        );
+
+}
+
+
+// -----------------------------------------
+// 8. YEAR SELECTION
+// -----------------------------------------
+
+scene3YearSelect.on('change', function () {
+
+    scene3Year = +this.value;
+
+    renderScene3(true);
+
+});
+
+
+// -----------------------------------------
+// 9. INCOME / REGION TOGGLE
+// -----------------------------------------
+
+const scene3IncomeButton =
+    d3.select('#scene3-income-btn');
+
+const scene3RegionButton =
+    d3.select('#scene3-region-btn');
+
+
+// Income view.
+scene3IncomeButton.on('click', () => {
+
+    scene3View = 'Income';
+
+    scene3IncomeButton.classed('active', true);
+    scene3RegionButton.classed('active', false);
+
+    renderScene3(false);
+
+});
+
+
+// Region view.
+scene3RegionButton.on('click', () => {
+
+    scene3View = 'Region';
+
+    scene3RegionButton.classed('active', true);
+    scene3IncomeButton.classed('active', false);
+
+    renderScene3(false);
+
+});
+
+
+// -----------------------------------------
+// 10. INITIAL RENDER
+// -----------------------------------------
+
+renderScene3(false);
+
+
+
+
+
+
+
+
+
+
+
+/* =========================================
+   THAILAND CASE STUDY
+   Government vs Out-of-pocket Financing
+   ========================================= */
+
+// 1. Prepare Thailand data from the existing CSV.
+
+const thailandData = data
+    .filter(d =>
+        d['Country Name'] === 'Thailand' &&
+        d.Data_Level === 'Country' &&
+        d.Year >= 2000 &&
+        d.Year <= 2023 &&
+        Number.isFinite(d.scene3OOP) &&
+        Number.isFinite(d.impoverishment)
+    )
+    .sort((a, b) => a.Year - b.Year);
+
+
+// 2. Chart dimensions.
+
+const thailandContainer = d3.select('#thailand-chart');
+
+const thailandWidth = 900;
+const thailandHeight = 420;
+
+const thailandMargin = {
+    top: 55,
+    right: 35,
+    bottom: 55,
+    left: 65
+};
+
+const thailandInnerWidth =
+    thailandWidth - thailandMargin.left - thailandMargin.right;
+
+const thailandInnerHeight =
+    thailandHeight - thailandMargin.top - thailandMargin.bottom;
+
+
+// 3. Create the SVG.
+
+const thailandSvg = thailandContainer
+    .append('svg')
+    .attr('viewBox', `0 0 ${thailandWidth} ${thailandHeight}`)
+    .attr('role', 'img')
+    .attr('aria-label',
+        'Thailand government and out-of-pocket healthcare financing shares from 2000 to 2023'
+    );
+
+const thailandPlot = thailandSvg
+    .append('g')
+    .attr('transform',
+        `translate(${thailandMargin.left},${thailandMargin.top})`
+    );
+
+
+// 4. Scales.
+
+const thailandX = d3.scaleLinear()
+    .domain([2000, 2021])
+    .range([0, thailandInnerWidth]);
+
+const thailandY = d3.scaleLinear()
+    .domain([0, 40])
+    .range([thailandInnerHeight, 0]);
+
+
+// 5. Gridlines.
+
+thailandPlot
+    .append('g')
+    .attr('class', 'grid')
+    .call(
+        d3.axisLeft(thailandY)
+            .ticks(5)
+            .tickSize(-thailandInnerWidth)
+            .tickFormat('')
+    )
+    .call(g => g.select('.domain').remove());
+
+
+// 6. Axes.
+
+thailandPlot
+    .append('g')
+    .attr('class', 'axis')
+    .attr('transform',
+        `translate(0,${thailandInnerHeight})`
+    )
+    .call(
+        d3.axisBottom(thailandX)
+            .tickValues([2000, 2005, 2010, 2015, 2020, 2021])
+            .tickFormat(d3.format('d'))
+    );
+
+thailandPlot
+    .append('g')
+    .attr('class', 'axis')
+    .call(
+        d3.axisLeft(thailandY)
+            .ticks(5)
+            .tickFormat(d => `${d}%`)
+    );
+
+
+// 7. Mark the 2001 reform.
+
+thailandPlot
+    .append('line')
+    .attr('class', 'thailand-policy-line')
+    .attr('x1', thailandX(2001))
+    .attr('x2', thailandX(2001))
+    .attr('y1', 0)
+    .attr('y2', thailandInnerHeight);
+
+thailandPlot
+    .append('text')
+    .attr('class', 'thailand-policy-label')
+    .attr('x', thailandX(2001) + 8)
+    .attr('y', -18)
+    .text('2001 - UCS introduced');
+
+
+// 8. Line generator.
+
+const thailandLine = variable =>
+    d3.line()
+        .defined(d => Number.isFinite(d[variable]))
+        .x(d => thailandX(d.Year))
+        .y(d => thailandY(d[variable]));
+
+
+// 9. Two financing indicators.
+
+const thailandSeries = [
+    {
+        key: 'scene3OOP',
+        label: 'Out-of-pocket payments',
+        color: colors.orange
+    },
+    {
+        key: 'impoverishment',
+        label: 'Population pushed further into poverty',
+        color: colors.teal
+    }
+];
+
+
+// 10. Custom tooltip.
+
+const thailandTooltip = thailandContainer
+    .append('div')
+    .attr('class', 'thailand-tooltip')
+    .style('display', 'none');
+
+
+// 11. Draw the lines and interactive points.
+
+thailandSeries.forEach(series => {
+    
+    // Keep only available observations for this indicator.
+    const seriesData = thailandData.filter(d =>
+        Number.isFinite(d[series.key])
+    );
+
+    const line = thailandLine(series.key);
+
+    thailandPlot
+        .append('path')
+        .datum(seriesData)
+        .attr('fill', 'none')
+        .attr('stroke', series.color)
+        .attr('stroke-width', 3.5)
+        .attr('stroke-linecap', 'round')
+        .attr('stroke-linejoin', 'round')
+        .attr('d', line);
+
+    // Invisible hover targets around each observation.
+    thailandPlot
+        .selectAll(`.thailand-point-${series.key}`)
+        .data(seriesData)
+        .join('circle')
+        .attr('class', `thailand-point-${series.key}`)
+        .attr('cx', d => thailandX(d.Year))
+        .attr('cy', d => thailandY(d[series.key]))
+        .attr('r', 4)
+        .attr('fill', series.color)
+        .attr('stroke', '#FFFFFF')
+        .attr('stroke-width', 1.5)
+        .style('cursor', 'pointer')
+        .on('mouseenter mousemove', (event, d) => {
+            d3.select(event.currentTarget)
+                .attr('r', 7);
+
+            const [mouseX, mouseY] = d3.pointer(
+                event,
+                thailandContainer.node()
+            );
+
+            thailandTooltip
+                .style('display', 'block')
+                .style('left', `${mouseX + 12}px`)
+                .style('top', `${mouseY + 12}px`)
+                .html(
+                    `<strong>${series.label}</strong>` +
+                    `<div>Year: ${d.Year}</div>` +
+                    `<div>Share: ${d[series.key].toFixed(2)}%</div>`
+                );
+
+        })
+        .on('mouseleave', () => {
+            d3.select(event.currentTarget)
+                .attr('r', 4);
+            thailandTooltip.style('display', 'none');
+        });
+
+});
